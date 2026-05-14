@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCM Tax Rate Lookup Tool</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --black:        #000000;
+            --white:        #FFFFFF;
+            --green:        #00DE00;
+            --green-dark:   #00b800;
+            --green-light:  #e6ffe6;
+            --green-mid:    #00ff0022;
+            --grey-100:     #f5f5f5;
+            --grey-200:     #ebebeb;
+            --grey-300:     #d6d6d6;
+            --grey-400:     #b0b0b0;
+            --grey-500:     #808080;
+            --grey-600:     #555555;
+            --grey-700:     #333333;
+            --warning:      #cc7700;
+            --warning-bg:   #fff8e6;
+            --shadow-sm:    0 1px 3px rgba(0,0,0,0.15);
+            --shadow-md:    0 4px 12px rgba(0,0,0,0.12);
+            --shadow-lg:    0 8px 24px rgba(0,0,0,0.12);
+            --radius-sm:    4px;
+            --radius-md:    8px;
+            --radius-lg:    12px;
+            --radius-xl:    16px;
+            --transition:   all 0.2s ease;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--grey-100);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--black);
+            font-size: 14px;
+        }
+
+        /* ── WRAPPER ── */
+        .app-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ── HEADER ── */
+        .app-header {
+            background: var(--black);
+            border-radius: var(--radius-xl);
+            padding: 28px 36px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-header::after {
+            content: '';
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,222,0,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header-icon-box {
+            width: 52px;
+            height: 52px;
+            background: var(--green);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0,222,0,0.4);
+        }
+
+        .header-text h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -0.4px;
+            margin-bottom: 3px;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            color: var(--grey-400);
+        }
+
+        .header-pill {
+            margin-left: auto;
+            background: var(--green);
+            color: var(--black);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* ── MAIN CARD ── */
+        .main-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid var(--grey-200);
+        }
+
+        /* ── CARD SECTIONS ── */
+        .card-section {
+            padding: 28px 36px;
+            border-bottom: 1px solid var(--grey-200);
+        }
+
+        .card-section:last-of-type {
+            border-bottom: none;
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label .step-badge {
+            width: 20px;
+            height: 20px;
+            background: var(--green);
+            color: var(--black);
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--grey-200);
+        }
+
+        /* ── FORM GRID ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--grey-700);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .req {
+            color: var(--green-dark);
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        /* ── SELECT ── */
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--grey-500);
+            font-size: 10px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 36px 10px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 500;
+            color: var(--black);
+            background: var(--grey-100);
+            border: 2px solid var(--grey-300);
+            border-radius: var(--radius-md);
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        select:hover {
+            border-color: var(--green);
+            background: var(--white);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--green);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(0, 222, 0, 0.15);
+        }
+
+        select:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* ── LINE TYPE TOGGLE ── */
+        .toggle-row {
+            display: flex;
+            background: var(--grey-100);
+            border: 2px solid var(--grey-300);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            border: none;
+            background: transparent;
+            color: var(--grey-600);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .toggle-btn + .toggle-btn {
+            border-left: 2px solid var(--grey-300);
+        }
+
+        .toggle-btn.active {
+            background: var(--black);
+            color: var(--green);
+        }
+
+        .toggle-btn:hover:not(.active) {
+            background: var(--grey-200);
+            color: var(--black);
+        }
+
+        /* ── RESULT SECTION ── */
+        .result-section {
+            background: var(--grey-100);
+            padding: 28px 36px;
+        }
+
+        /* Placeholder */
+        .result-placeholder {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--grey-400);
+        }
+
+        .result-placeholder .ph-icon {
+            font-size: 44px;
+            margin-bottom: 12px;
+            display: block;
+            opacity: 0.4;
+        }
+
+        .result-placeholder p {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--grey-500);
+        }
+
+        .result-placeholder span {
+            font-size: 12px;
+            color: var(--grey-400);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Result card */
+        .result-card {
+            display: none;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--grey-200);
+        }
+
+        .result-card.visible { display: block; }
+
+        .result-head {
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .result-head.head-zero {
+            background: linear-gradient(135deg, #004400, #006600);
+        }
+
+        .result-head.head-standard {
+            background: linear-gradient(135deg, #000000, #1a1a1a);
+            border-bottom: 3px solid var(--green);
+        }
+
+        .rh-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .head-zero    .rh-icon { background: rgba(0,222,0,0.2); }
+        .head-standard .rh-icon { background: rgba(0,222,0,0.15); }
+
+        .rh-text .rh-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+            margin-bottom: 3px;
+        }
+
+        .rh-text .rh-rate {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--green);
+            letter-spacing: -1.5px;
+            line-height: 1;
+        }
+
+        .rh-text .rh-name {
+            font-size: 13px;
+            color: rgba(255,255,255,0.75);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        .result-body {
+            background: var(--white);
+            padding: 22px 28px;
+        }
+
+        /* Detail chips */
+        .chips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .chip {
+            background: var(--grey-100);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            border-left: 3px solid var(--green);
+        }
+
+        .chip-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            margin-bottom: 3px;
+        }
+
+        .chip-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--black);
+        }
+
+        /* Notes */
+        .notes-box {
+            background: var(--warning-bg);
+            border: 1px solid #ffcc55;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .notes-box .ni { font-size: 16px; flex-shrink: 0; }
+
+        .notes-box .nt {
+            font-size: 12px;
+            color: var(--warning);
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        /* Summary bar */
+        .summary-bar {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            background: var(--white);
+            border: 1px solid var(--grey-200);
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .summary-bar.visible { display: flex; }
+
+        .sb-title {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--grey-500);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-right: 2px;
+        }
+
+        .sb-tag {
+            background: var(--green-light);
+            border: 1px solid var(--green);
+            color: var(--black);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .sb-sep {
+            color: var(--grey-300);
+            font-size: 14px;
+        }
+
+        /* No result */
+        .no-result-card {
+            display: none;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 36px 28px;
+            text-align: center;
+            border: 1px solid var(--grey-200);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .no-result-card.visible { display: block; }
+        .no-result-card .nr-icon { font-size: 36px; margin-bottom: 10px; }
+        .no-result-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+        .no-result-card p { font-size: 12px; color: var(--grey-500); }
+
+        /* ── ACTION ROW ── */
+        .action-row {
+            display: flex;
+            gap: 12px;
+            padding: 20px 36px;
+            background: var(--white);
+            border-top: 1px solid var(--grey-200);
+        }
+
+        .btn {
+            padding: 10px 22px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: var(--radius-md);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: var(--black);
+            border-color: var(--green);
+        }
+
+        .btn-primary:hover {
+            background: var(--green-dark);
+            border-color: var(--green-dark);
+            box-shadow: 0 0 16px rgba(0,222,0,0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--grey-600);
+            border-color: var(--grey-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--grey-100);
+            color: var(--black);
+        }
+
+        /* ── FOOTER ── */
+        .app-footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 11px;
+            color: var(--grey-400);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 680px) {
+            html, body { padding: 10px; }
+            .app-header { padding: 20px; }
+            .header-text h1 { font-size: 17px; }
+            .card-section, .result-section { padding: 20px; }
+            .action-row { padding: 16px 20px; flex-wrap: wrap; }
+            .form-grid { grid-template-columns: 1fr; }
+            .header-pill { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-icon-box">🧾</div>
+        <div class="header-text">
+            <h1>FCM Tax Rate Lookup</h1>
+            <p>Meetings &amp; Events — instant tax guidance for any product or fee</p>
+        </div>
+        <div class="header-pill">South Africa</div>
+    </header>
+
+    <!-- MAIN CARD -->
+    <div class="main-card">
+
+        <!-- STEP 1 -->
+        <div class="card-section">
+            <div class="section-label">
+                <span class="step-badge">1</span>
+                Booking Context
+            </div>
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="sel-office">
+                        🏢 Booking Office <span class="req">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <select id="sel-office">
+                            <option value="">— Select office —</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sel-client">
+                        👤 Client Type <span class="req">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <select id="sel-client">
+                            <option value="">— Select client type —</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sel-destination">
+                        🌍 Project Destination <span class="req">*</span>
+                    </label>
+                    <div class="select-wrapper">
+                        <select id="sel-destination">
+                            <option value="">— Select destination —</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="card-section">
+            <div class="section-label">
+                <span class="step-badge">2</span>
+                What Are You Billing?
+            </div>
+
+            <div class="form-group" style="margin-bottom:18px;">
+                <label>🔀 Line Type <span class="req">*</span></label>
+                <div class="toggle-row">
+                    <button class="toggle-btn active" id="btn-product" type="button">
+                        📦 Product / Service
+                    </button>
+                    <button class="toggle-btn" id="btn-fee" type="button">
+                        💳 FCM Fee
+                    </button>
+                </div>
+            </div>
+
+            <div id="product-wrap" class="form-group">
+                <label for="sel-product">
+                    📦 Product <span class="req">*</span>
+                </label>
+                <div class="select-wrapper">
+                    <select id="sel-product">
+                        <option value="">— Select product —</option>
+                    </select>
+                    <span class="select-arrow">▼</span>
+                </div>
+            </div>
+
+            <div id="fee-wrap" class="form-group" style="display:none;">
+                <label for="sel-fee">
+                    💳 Fee Type <span class="req">*</span>
+                </label>
+                <div class="select-wrapper">
+                    <select id="sel-fee">
+                        <option value="">— Select fee type —</option>
+                    </select>
+                    <span class="select-arrow">▼</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RESULT SECTION -->
+        <div class="result-section">
+            <div class="section-label">
+                <span class="step-badge">✓</span>
+                Tax Result
+            </div>
+
+            <div class="summary-bar" id="summary-bar"></div>
+
+            <div class="result-placeholder" id="result-placeholder">
+                <span class="ph-icon">🔎</span>
+                <p>Complete the selections above to see the applicable tax rate</p>
+                <span>All fields marked * are required</span>
+            </div>
+
+            <div class="result-card" id="result-card">
+                <div class="result-head" id="result-head">
+                    <div class="rh-icon" id="rh-icon">💰</div>
+                    <div class="rh-text">
+                        <div class="rh-label">Applicable VAT Rate</div>
+                        <div class="rh-rate" id="rh-rate">—</div>
+                        <div class="rh-name" id="rh-name">—</div>
+                    </div>
+                </div>
+                <div class="result-body">
+                    <div class="chips-grid" id="chips-grid"></div>
+                    <div class="notes-box" id="notes-box" style="display:none;">
+                        <span class="ni">⚠️</span>
+                        <span class="nt" id="notes-text"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="no-result-card" id="no-result-card">
+                <div class="nr-icon">🤷</div>
+                <h3>No Match Found</h3>
+                <p>This combination doesn't exist in the tax rules.<br>
+                   Please check your selections or contact your tax team.</p>
+            </div>
+
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="action-row">
+            <button class="btn btn-primary" id="btn-lookup" type="button">
+                🔍 Look Up Tax Rate
+            </button>
+            <button class="btn btn-secondary" id="btn-reset" type="button">
+                ↺ Reset All
+            </button>
+        </div>
+
+    </div><!-- /main-card -->
+
+    <div class="app-footer">
+        FCM Meetings &amp; Events · Tax Guidance Tool · Data sourced from approved tax matrix
+    </div>
+
+</div><!-- /app-wrapper -->
+
+<script>
+(function () {
+    'use strict';
+
+    /* ============================================================
+       DATA — DROPDOWNS
+       To add a new option: add { code:"X", label:"Name" } to the array
+    ============================================================ */
+    var DD = {
+        offices: [
+            { code: "ZA", label: "South Africa" }
+        ],
+        clientTypes: [
+            { code: "LOC", label: "Local" },
+            { code: "INT", label: "International" }
+        ],
+        destinations: [
+            { code: "DOME",  label: "Domestic" },
+            { code: "INTER", label: "International" }
+        ],
+        products: [
+            { code: "DEPOSIT",        label: "Deposit" },
+            { code: "AIR",            label: "Air" },
+            { code: "ACCOMMODATION",  label: "Accommodation" },
+            { code: "TRAINS",         label: "Trains" },
+            { code: "RESTAURANT_OUT", label: "Restaurant Outside of Hotel" },
+            { code: "COACH_BUS",      label: "Coach or Bus" },
+            { code: "FERRY",          label: "Ferry" },
+            { code: "RESTAURANT_IN",  label: "Restaurant Inside of Hotel" },
+            { code: "ALCOHOL",        label: "Alcoholic Beverages" },
+            { code: "NON_ALCOHOL",    label: "Non-Alcoholic Beverages" },
+            { code: "TAXI_LIMO",      label: "Taxi / Limo" },
+            { code: "MEETING_ROOM",   label: "Meeting Room in a Hotel" },
+            { code: "ANCILLARIES",    label: "Airline Ancillaries (Seating, Extra Baggage)" },
+            { code: "AV",             label: "Audio & Visual" },
+            { code: "ENTERTAINMENT",  label: "Entertainment (DJ, Band, Dancers)" },
+            { code: "YACHT",          label: "Yachts or Private Boat" },
+            { code: "TOURS",          label: "Tours & Tickets (Museum, Sports, Art Gallery)" },
+            { code: "COURIER",        label: "Courier / Freight" },
+            { code: "CONF_SPACE",     label: "Independent Conference Space" },
+            { code: "MEETING_SPACE",  label: "Independent Meeting Space" },
+            { code: "EXHIBITION",     label: "Exhibition Hall" },
+            { code: "CATERING",       label: "Catering Company" },
+            { code: "SPEAKER",        label: "Guest Speaker" },
+            { code: "PHOTO_VIDEO",    label: "Photographer / Videographer" },
+            { code: "AWARDS",         label: "Award / Trophy Company" },
+            { code: "THEMING",        label: "Theming / Décor Company" },
+            { code: "FLORIST",        label: "Florist / Plant Rental" },
+            { code: "FURNITURE",      label: "Furniture Hire" },
+            { code: "TRANSLATOR",     label: "Translator / Interpreter" },
+            { code: "SECURITY",       label: "Security Company" },
+            { code: "INSURANCE",      label: "Travel or Event Insurance" },
+            { code: "GIFTING",        label: "Gifting Company" },
+            { code: "CLEANING",       label: "Cleaning Services" },
+            { code: "BEAUTY",         label: "Beauty, Spa, Hair & Make Up" }
+        ],
+        fees: [
+            { code: "TECH_FEE",       label: "Technology Related Fee (Cvent, OBT Setup etc.)" },
+            { code: "AIR_FEE",        label: "Air Ticketing Fee / Change / Cancellation" },
+            { code: "HOTEL_FEE",      label: "Hotel Booking Service Fee / Change / Cancellation" },
+            { code: "TRANSFER_FEE",   label: "Transfers, Coach, Limo, Taxi Booking Service Fee" },
+            { code: "MGMT_FEE",       label: "FCM Management Fees" },
+            { code: "VENUE_FEE",      label: "Venue Sourcing Fees" },
+            { code: "PERSONNEL_FEE",  label: "Personnel Fees (FCM Staff Onsite, Site Inspection)" },
+            { code: "PM_CANCEL",      label: "Project Management Fee / Cancellation" },
+            { code: "REG_FEE",        label: "Registration Fee Per Person" },
+            { code: "CREATIVE_FEE",   label: "Creative, Design & Production Fees" },
+            { code: "PAYMENT_FEE",    label: "Payment Processing Fees" },
+            { code: "AFTERHOURS",     label: "After Hours Service Fees" },
+            { code: "REST_TOUR_FEE",  label: "Restaurant / Tour Booking Service Fee" }
+        ]
+    };
+
+    /* ============================================================
+       DATA — TAX RULES
+       To add a rule: add a new object to this array.
+       Keys: office, clientType, destination, lineType, itemCode, rate, rateName, notes
+    ============================================================ */
+    var RULES = [
+        /* ── ZA · LOCAL · DOMESTIC · PRODUCTS ── */
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"DEPOSIT",        rate:0,    rateName:"Zero Rated",    notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"AIR",            rate:0.15, rateName:"Standard Rate",  notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"ACCOMMODATION",  rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier (Tax Registered Supplier)." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"TRAINS",         rate:0,    rateName:"Zero Rated",    notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"RESTAURANT_OUT", rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"COACH_BUS",      rate:0.15, rateName:"Standard Rate",  notes:"Get clarity on product before applying." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"FERRY",          rate:0,    rateName:"Zero Rated",    notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"RESTAURANT_IN",  rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"ALCOHOL",        rate:0.15, rateName:"Standard Rate",  notes:"Non-VAT Registered Vendors — check list from Finance team." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"NON_ALCOHOL",    rate:0.15, rateName:"Standard Rate",  notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"TAXI_LIMO",      rate:0,    rateName:"Zero Rated",    notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"MEETING_ROOM",   rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"ANCILLARIES",    rate:0.15, rateName:"Standard Rate",  notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"AV",             rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"ENTERTAINMENT",  rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"YACHT",          rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"TOURS",          rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"COURIER",        rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"CONF_SPACE",     rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"MEETING_SPACE",  rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"EXHIBITION",     rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"CATERING",       rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"SPEAKER",        rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"PHOTO_VIDEO",    rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"AWARDS",         rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"THEMING",        rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"FLORIST",        rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"FURNITURE",      rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"TRANSLATOR",     rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"SECURITY",       rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"INSURANCE",      rate:0,    rateName:"Zero Rated",    notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"GIFTING",        rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"CLEANING",       rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"product", itemCode:"BEAUTY",         rate:0.15, rateName:"Standard Rate",  notes:"Dependent on registration of the supplier." },
+        /* ── ZA · LOCAL · DOMESTIC · FEES ── */
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"TECH_FEE",      rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"AIR_FEE",       rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"HOTEL_FEE",     rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"TRANSFER_FEE",  rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"MGMT_FEE",      rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"VENUE_FEE",     rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"PERSONNEL_FEE", rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"PM_CANCEL",     rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"REG_FEE",       rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"CREATIVE_FEE",  rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"PAYMENT_FEE",   rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"AFTERHOURS",    rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"DOME", lineType:"fee", itemCode:"REST_TOUR_FEE", rate:0.15, rateName:"Standard Rate", notes:"" },
+
+        /* ── ZA · LOCAL · INTERNATIONAL · PRODUCTS ── */
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"DEPOSIT",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"AIR",            rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"ACCOMMODATION",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"TRAINS",         rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"RESTAURANT_OUT", rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"COACH_BUS",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"FERRY",          rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"RESTAURANT_IN",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"ALCOHOL",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"NON_ALCOHOL",    rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"TAXI_LIMO",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"MEETING_ROOM",   rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"ANCILLARIES",    rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"AV",             rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"ENTERTAINMENT",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"YACHT",          rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"TOURS",          rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"COURIER",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"CONF_SPACE",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"MEETING_SPACE",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"EXHIBITION",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"CATERING",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"SPEAKER",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"PHOTO_VIDEO",    rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"AWARDS",         rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"THEMING",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"FLORIST",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"FURNITURE",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"TRANSLATOR",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"SECURITY",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"INSURANCE",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"GIFTING",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"CLEANING",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"product", itemCode:"BEAUTY",         rate:0, rateName:"Zero Rated", notes:"" },
+        /* ── ZA · LOCAL · INTERNATIONAL · FEES ── */
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"TECH_FEE",      rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"AIR_FEE",       rate:0,    rateName:"Zero Rated",    notes:"Air ticketing fees for international routes are zero-rated." },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"HOTEL_FEE",     rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"TRANSFER_FEE",  rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"MGMT_FEE",      rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"VENUE_FEE",     rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"PERSONNEL_FEE", rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"PM_CANCEL",     rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"REG_FEE",       rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"CREATIVE_FEE",  rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"PAYMENT_FEE",   rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"AFTERHOURS",    rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"LOC", destination:"INTER", lineType:"fee", itemCode:"REST_TOUR_FEE", rate:0.15, rateName:"Standard Rate", notes:"" },
+
+        /* ── ZA · INTERNATIONAL · DOMESTIC · PRODUCTS ── */
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"DEPOSIT",        rate:0,    rateName:"Zero Rated",   notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"AIR",            rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"ACCOMMODATION",  rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"TRAINS",         rate:0,    rateName:"Zero Rated",   notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"RESTAURANT_OUT", rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"COACH_BUS",      rate:0.15, rateName:"Standard Rate", notes:"Get clarity on product before applying." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"FERRY",          rate:0,    rateName:"Zero Rated",   notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"RESTAURANT_IN",  rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"ALCOHOL",        rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"NON_ALCOHOL",    rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"TAXI_LIMO",      rate:0,    rateName:"Zero Rated",   notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"MEETING_ROOM",   rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"ANCILLARIES",    rate:0.15, rateName:"Standard Rate", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"AV",             rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"ENTERTAINMENT",  rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"YACHT",          rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"TOURS",          rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"COURIER",        rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"CONF_SPACE",     rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"MEETING_SPACE",  rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"EXHIBITION",     rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"CATERING",       rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"SPEAKER",        rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"PHOTO_VIDEO",    rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"AWARDS",         rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"THEMING",        rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"FLORIST",        rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"FURNITURE",      rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"TRANSLATOR",     rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"SECURITY",       rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"INSURANCE",      rate:0,    rateName:"Zero Rated",   notes:"" },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"GIFTING",        rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"CLEANING",       rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"product", itemCode:"BEAUTY",         rate:0.15, rateName:"Standard Rate", notes:"Dependent on registration of the supplier." },
+        /* ── ZA · INTERNATIONAL · DOMESTIC · FEES ── */
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"TECH_FEE",      rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"AIR_FEE",       rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"HOTEL_FEE",     rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"TRANSFER_FEE",  rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"MGMT_FEE",      rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"VENUE_FEE",     rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"PERSONNEL_FEE", rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"PM_CANCEL",     rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"REG_FEE",       rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"CREATIVE_FEE",  rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"PAYMENT_FEE",   rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"AFTERHOURS",    rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+        { office:"ZA", clientType:"INT", destination:"DOME", lineType:"fee", itemCode:"REST_TOUR_FEE", rate:0, rateName:"Zero Rated", notes:"International client — fees are zero-rated." },
+
+        /* ── ZA · INTERNATIONAL · INTERNATIONAL · PRODUCTS ── */
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"DEPOSIT",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"AIR",            rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"ACCOMMODATION",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"TRAINS",         rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"RESTAURANT_OUT", rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"COACH_BUS",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"FERRY",          rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"RESTAURANT_IN",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"ALCOHOL",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"NON_ALCOHOL",    rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"TAXI_LIMO",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"MEETING_ROOM",   rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"ANCILLARIES",    rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"AV",             rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"ENTERTAINMENT",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"YACHT",          rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"TOURS",          rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"COURIER",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"CONF_SPACE",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"MEETING_SPACE",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"EXHIBITION",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"CATERING",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"SPEAKER",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"PHOTO_VIDEO",    rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"AWARDS",         rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"THEMING",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"FLORIST",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"FURNITURE",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"TRANSLATOR",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"SECURITY",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"INSURANCE",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"GIFTING",        rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"CLEANING",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"product", itemCode:"BEAUTY",         rate:0, rateName:"Zero Rated", notes:"" },
+        /* ── ZA · INTERNATIONAL · INTERNATIONAL · FEES ── */
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"TECH_FEE",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"AIR_FEE",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"HOTEL_FEE",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"TRANSFER_FEE",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"MGMT_FEE",      rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"VENUE_FEE",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"PERSONNEL_FEE", rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"PM_CANCEL",     rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"REG_FEE",       rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"CREATIVE_FEE",  rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"PAYMENT_FEE",   rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"AFTERHOURS",    rate:0, rateName:"Zero Rated", notes:"" },
+        { office:"ZA", clientType:"INT", destination:"INTER", lineType:"fee", itemCode:"REST_TOUR_FEE", rate:0, rateName:"Zero Rated", notes:"" }
+    ];
+
+    /* ============================================================
+       STATE
+    ============================================================ */
+    var lineType = 'product';
+
+    /* ============================================================
+       HELPERS
+    ============================================================ */
+    function getEl(id) { return document.getElementById(id); }
+
+    function getLabel(list, code) {
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].code === code) return list[i].label;
+        }
+        return code;
+    }
+
+    function populateSelect(id, data) {
+        var sel = getEl(id);
+        while (sel.options.length > 1) sel.remove(1);
+        for (var i = 0; i < data.length; i++) {
+            var opt = document.createElement('option');
+            opt.value = data[i].code;
+            opt.textContent = data[i].label;
+            sel.appendChild(opt);
+        }
+    }
+
+    /* ============================================================
+       INIT — populate all dropdowns
+    ============================================================ */
+    function init() {
+        populateSelect('sel-office',      DD.offices);
+        populateSelect('sel-client',      DD.clientTypes);
+        populateSelect('sel-destination', DD.destinations);
+        populateSelect('sel-product',     DD.products);
+        populateSelect('sel-fee',         DD.fees);
+
+        /* attach events via JS — no inline handlers */
+        getEl('sel-office').addEventListener('change',      handleChange);
+        getEl('sel-client').addEventListener('change',      handleChange);
+        getEl('sel-destination').addEventListener('change', handleChange);
+        getEl('sel-product').addEventListener('change',     handleChange);
+        getEl('sel-fee').addEventListener('change',         handleChange);
+        getEl('btn-product').addEventListener('click',      function(){ setLineType('product'); });
+        getEl('btn-fee').addEventListener('click',          function(){ setLineType('fee'); });
+        getEl('btn-lookup').addEventListener('click',       doLookup);
+        getEl('btn-reset').addEventListener('click',        doReset);
+    }
+
+    /* ============================================================
+       LINE TYPE
+    ============================================================ */
+    function setLineType(type) {
+        lineType = type;
+        getEl('btn-product').className = 'toggle-btn' + (type === 'product' ? ' active' : '');
+        getEl('btn-fee').className     = 'toggle-btn' + (type === 'fee'     ? ' active' : '');
+        getEl('product-wrap').style.display = type === 'product' ? '' : 'none';
+        getEl('fee-wrap').style.display     = type === 'fee'     ? '' : 'none';
+        clearResult();
+    }
+
+    /* ============================================================
+       CHANGE — auto lookup when all fields filled
+    ============================================================ */
+    function handleChange() {
+        var office = getEl('sel-office').value;
+        var client = getEl('sel-client').value;
+        var dest   = getEl('sel-destination').value;
+        var item   = lineType === 'product'
+                     ? getEl('sel-product').value
+                     : getEl('sel-fee').value;
+
+        if (office && client && dest && item) {
+            doLookup();
+        } else {
+            clearResult();
+        }
+    }
+
+    /* ============================================================
+       LOOKUP
+    ============================================================ */
+    function doLookup() {
+        var office = getEl('sel-office').value;
+        var client = getEl('sel-client').value;
+        var dest   = getEl('sel-destination').value;
+        var item   = lineType === 'product'
+                     ? getEl('sel-product').value
+                     : getEl('sel-fee').value;
+
+        if (!office || !client || !dest || !item) {
+            return;
+        }
+
+        var rule = null;
+        for (var i = 0; i < RULES.length; i++) {
+            var r = RULES[i];
+            if (r.office === office &&
+                r.clientType === client &&
+                r.destination === dest &&
+                r.lineType === lineType &&
+                r.itemCode === item) {
+                rule = r;
+                break;
+            }
+        }
+
+        if (rule) {
+            showResult(rule);
+        } else {
+            showNoResult();
+        }
+    }
+
+    /* ============================================================
+       SHOW RESULT
+    ============================================================ */
+    function showResult(rule) {
+        var pct    = (rule.rate * 100).toFixed(0) + '%';
+        var isZero = rule.rate === 0;
+
+        var officeLabel = getLabel(DD.offices,      getEl('sel-office').value);
+        var clientLabel = getLabel(DD.clientTypes,  getEl('sel-client').value);
+        var destLabel   = getLabel(DD.destinations, getEl('sel-destination').value);
+        var itemLabel   = lineType === 'product'
+                          ? getLabel(DD.products, getEl('sel-product').value)
+                          : getLabel(DD.fees,     getEl('sel-fee').value);
+
+        /* Summary bar */
+        var sb = getEl('summary-bar');
+        sb.className = 'summary-bar visible';
+        sb.innerHTML =
+            '<span class="sb-title">Query:</span>' +
+            '<span class="sb-tag">' + officeLabel + '</span>' +
+            '<span class="sb-sep">›</span>' +
+            '<span class="sb-tag">' + clientLabel + '</span>' +
+            '<span class="sb-sep">›</span>' +
+            '<span class="sb-tag">' + destLabel + '</span>' +
+            '<span class="sb-sep">›</span>' +
+            '<span class="sb-tag">' + itemLabel + '</span>';
+
+        /* Header */
+        var head = getEl('result-head');
+        head.className = 'result-head ' + (isZero ? 'head-zero' : 'head-standard');
+        getEl('rh-icon').textContent = isZero ? '✅' : '💰';
+        getEl('rh-rate').textContent = pct;
+        getEl('rh-name').textContent = rule.rateName;
+
+        /* Chips */
+        getEl('chips-grid').innerHTML =
+            chip('🏢 Office',      officeLabel) +
+            chip('👤 Client Type', clientLabel) +
+            chip('🌍 Destination', destLabel)   +
+            chip((lineType === 'product' ? '📦 Product' : '💳 Fee'), itemLabel) +
+            chip('📊 Line Type',   lineType === 'product' ? 'Product / Service' : 'FCM Fee');
+
+        /* Notes */
+        var nb = getEl('notes-box');
+        if (rule.notes) {
+            getEl('notes-text').textContent = rule.notes;
+            nb.style.display = 'flex';
+        } else {
+            nb.style.display = 'none';
+        }
+
+        /* Visibility */
+        getEl('result-placeholder').style.display = 'none';
+        getEl('result-card').className = 'result-card visible';
+        getEl('no-result-card').className = 'no-result-card';
+    }
+
+    function chip(label, value) {
+        return '<div class="chip">' +
+               '<div class="chip-label">' + label + '</div>' +
+               '<div class="chip-value">' + value + '</div>' +
+               '</div>';
+    }
+
+    /* ============================================================
+       SHOW NO RESULT
+    ============================================================ */
+    function showNoResult() {
+        getEl('result-placeholder').style.display = 'none';
+        getEl('result-card').className = 'result-card';
+        getEl('no-result-card').className = 'no-result-card visible';
+        getEl('summary-bar').className = 'summary-bar';
+    }
+
+    /* ============================================================
+       CLEAR
+    ============================================================ */
+    function clearResult() {
+        getEl('result-placeholder').style.display = '';
+        getEl('result-card').className = 'result-card';
+        getEl('no-result-card').className = 'no-result-card';
+        getEl('summary-bar').className = 'summary-bar';
+    }
+
+    /* ============================================================
+       RESET
+    ============================================================ */
+    function doReset() {
+        getEl('sel-office').value      = '';
+        getEl('sel-client').value      = '';
+        getEl('sel-destination').value = '';
+        getEl('sel-product').value     = '';
+        getEl('sel-fee').value         = '';
+        setLineType('product');
+        clearResult();
+    }
+
+    /* ── BOOT ── */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+}());
+</script>
+</body>
+</html>
